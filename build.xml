@@ -79,6 +79,20 @@
             <arg value="${basedir}/copy-parent-poms.sh"/>
             <arg value="${temp}/dependency"/>
         </exec>
+
+        <!-- OSGi bundle used by Lucee 6.0 (installed from the .lex jars/ folder).
+             The official jTDS 1.3.1 jar has no OSGi headers, so wrap it with the
+             bundleName/bundleVersion declared in the extension JDBC metadata.
+             org.lucee:jtds:1.3.1 exists on Central but uses Bundle-SymbolicName
+             org.lucee.jtds, which would not match the existing metadata. -->
+        <mkdir dir="${temp}/jtds-osgi"/>
+        <unzip src="${temp}/dependency/net/sourceforge/jtds/jtds/${mvnVersion}/jtds-${mvnVersion}.jar"
+               dest="${temp}/jtds-osgi"/>
+        <delete file="${temp}/jtds-osgi/META-INF/MANIFEST.MF"/>
+        <mkdir dir="${dist}/extension/jars"/>
+        <jar destfile="${dist}/extension/jars/${bundleName}-${bundleVersion}.jar"
+             basedir="${temp}/jtds-osgi"
+             manifest="${basedir}/source/osgi/jtds-bundle.MF"/>
     </target>
 
     <target name="copy-dependencies" depends="maven-build">
